@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Movie App from tmdb</title>
+
+    <!-- Bootstrap -->
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
+
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+    <style>
+        body { background-color: #f8f9fa; }
+        .movie-card img {
+            height: 200px;
+            object-fit: cover;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container py-5">
+    <h1 class="text-center mb-4">🎬 Movie App</h1>
+
+    <!-- Search + Popular Button -->
+    <div class="input-group mb-4">
+        <input id="query" class="form-control" placeholder="Cari film...">
+        <button class="btn btn-primary" id="searchBtn">Search</button>
+        <button class="btn btn-danger ms-2" id="popularBtn">Popular</button>
+    </div>
+
+    <!-- Popular -->
+    <h4 class="mb-3 d-none" id="popularTitle">Popular Movies</h4>
+    <div class="row mb-4" id="popularMovieList"></div>
+
+    <!-- Search Result -->
+    <h4 class="mb-3 d-none" id="searchTitle">🔍 Search Result</h4>
+    <div class="row" id="movieList"></div>
+</div>
+
+<script>
+$(document).ready(function () {
+
+    function renderMovies(container, movies) {
+        container.empty()
+
+        if (movies.length === 0) {
+            container.html('<p class="text-center">Data tidak ditemukan</p>')
+            return
+        }
+
+        movies.forEach(movie => {
+            const imageUrl = movie.background
+                ? `https://image.tmdb.org/t/p/w500${movie.background}`
+                : 'https://via.placeholder.com/500x300?text=No+Image'
+
+            container.append(`
+                <div class="col-md-4 mb-4">
+                    <div class="card movie-card h-100 shadow-sm">
+                        <img src="${imageUrl}" class="card-img-top">
+                        <div class="card-body">
+                            <h5>${movie.title}</h5>
+                            <p class="small">${movie.overview || 'No description'}</p>
+                        </div>
+                    </div>
+                </div>
+            `)
+        })
+    }
+
+    // SEARCH
+    $('#searchBtn').click(function () {
+        const query = $('#query').val().trim()
+        if (!query) return alert('Masukkan judul film')
+
+        $('#popularMovieList').empty()
+        $('#popularTitle').addClass('d-none')
+        $('#searchTitle').removeClass('d-none')
+
+        $('#movieList').html('<div class="spinner-border"></div>')
+
+        $.get('http://localhost:8000/api/movie', { query }, function (movies) {
+            renderMovies($('#movieList'), movies)
+        })
+    })
+
+    // POPULAR
+    $('#popularBtn').click(function () {
+        $('#movieList').empty()
+        $('#searchTitle').addClass('d-none')
+        $('#popularTitle').removeClass('d-none')
+
+        $('#popularMovieList').html('<div class="spinner-border text-danger"></div>')
+
+        $.get('http://localhost:8000/api/movie/popular', function (movies) {
+            renderMovies($('#popularMovieList'), movies)
+        })
+    })
+
+})
+</script>
+</body>
+<footer class="footer">
+        <div class="footer-content">
+            <h4 class="text-center mb-4">Aplikasi Movie</h4>
+            <p class="text-center mb-4">Public API from tmdb | Mohammad Rifki Indriawan | 20240040102</p>
+        </div>
+    </footer>
+</html>
